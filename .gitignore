@@ -1,1 +1,11 @@
 .worktrees/
+node_modules/
+.next/
+downloads/
+musicas/
+*.zip
+.env
+.env.local
+.env.*
+*.log
+.hermes/
