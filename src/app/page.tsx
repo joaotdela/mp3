@@ -93,7 +93,6 @@ export default function Home() {
         setDownloadProgress(prog)
         if (prog.done >= prog.total && prog.total > 0) {
           clearInterval(interval)
-          setStatus("ready")
           loadSongs(sessionId, page)
         }
       }, 2000)
@@ -120,7 +119,6 @@ export default function Home() {
       setDownloadProgress(prog)
       if (prog.done >= prog.total && prog.total > 0) {
         clearInterval(interval)
-        setStatus("ready")
         loadSongs(sessionId, page)
       }
     }, 2000)
