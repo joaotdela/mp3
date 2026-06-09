@@ -91,7 +91,7 @@ export default function Home() {
         const progResp = await fetch(`/api/session/${sessionId}/progress`)
         const prog = await progResp.json()
         setDownloadProgress(prog)
-        if (prog.done + prog.failed >= prog.total) {
+        if (prog.done >= prog.total && prog.total > 0) {
           clearInterval(interval)
           setStatus("ready")
           loadSongs(sessionId, page)
@@ -105,14 +105,20 @@ export default function Home() {
   const handleConfirmAll = async () => {
     if (!sessionId) return
     setStatus("downloading")
-    await fetch(`/api/session/${sessionId}/confirm-all`, { method: "POST" })
+    const confirmResp = await fetch(`/api/session/${sessionId}/confirm-all`, { method: "POST" })
+    if (!confirmResp.ok) {
+      const err = await confirmResp.json().catch(() => ({}))
+      setError(err.error || "Erro ao iniciar download")
+      setStatus("ready")
+      return
+    }
 
     // Polling de progresso
     const interval = setInterval(async () => {
       const resp = await fetch(`/api/session/${sessionId}/progress`)
       const prog = await resp.json()
       setDownloadProgress(prog)
-      if (prog.done + prog.failed >= prog.total) {
+      if (prog.done >= prog.total && prog.total > 0) {
         clearInterval(interval)
         setStatus("ready")
         loadSongs(sessionId, page)
@@ -313,19 +319,19 @@ export default function Home() {
                 Baixando MP3s... {downloadProgress.done}/{downloadProgress.total}
                 {downloadProgress.failed > 0 && ` (${downloadProgress.failed} falhas)`}
               </p>
-              <div className="w-full bg-zinc-800 rounded-full h-2">
-                <div
-                  className="bg-emerald-600 h-2 rounded-full transition-all duration-500"
-                  style={{
-                    width: `${Math.round(
-                      ((downloadProgress.done + downloadProgress.failed) /
-                        downloadProgress.total) *
-                        100
-                    )}%`,
-                  }}
-                />
-              </div>
-              {downloadProgress.done + downloadProgress.failed >= downloadProgress.total && (
+              {downloadProgress.total > 0 && (
+                <div className="w-full bg-zinc-800 rounded-full h-2">
+                  <div
+                    className="bg-emerald-600 h-2 rounded-full transition-all duration-500"
+                    style={{
+                      width: `${Math.round(
+                        (downloadProgress.done / downloadProgress.total) * 100
+                      )}%`,
+                    }}
+                  />
+                </div>
+              )}
+              {downloadProgress.done >= downloadProgress.total && downloadProgress.total > 0 && (
                 <div className="mt-4">
                   <a
                     href={`/api/session/${sessionId}/download`}
