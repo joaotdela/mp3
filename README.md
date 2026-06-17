@@ -118,6 +118,3 @@ Leia mais em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#deploy-vps).
 
 ---
 
-## Licença
-
-MIT
